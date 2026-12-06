@@ -19,10 +19,11 @@ def test_main_produces_full_summary_and_output_files(tmp_path, monkeypatch):
     )
 
     assert isinstance(summary_df, pd.DataFrame)
-    # 4 scenarios x 6 years_worked values (0-5)
-    assert len(summary_df) == 24
+    # 6 scenarios x 6 years_worked values (0-5)
+    assert len(summary_df) == 36
     assert set(summary_df["scenario"].unique()) == {
         "single_taipei", "single_taichung", "couple_taipei", "couple_taichung",
+        "couple_child_taipei", "couple_child_taichung",
     }
     assert set(summary_df["years_worked"].unique()) == {0, 1, 2, 3, 4, 5}
     assert summary_df["success_rate"].between(0, 1).all()

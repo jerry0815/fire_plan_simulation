@@ -9,9 +9,14 @@ def run_decumulation(
     returns: list[float],
     inflation: list[float],
     cash_yields: list[float],
+    extra_budget: list[float] | None = None,
 ) -> list[dict]:
+    """extra_budget: optional per-year addition to initial_annual_budget (today's money, inflated
+    the same way), e.g. child costs that only last the first N years."""
     horizon = len(returns)
-    cash_tent = initial_annual_budget * cash_tent_years
+    if extra_budget is None:
+        extra_budget = [0.0] * horizon
+    cash_tent = (initial_annual_budget + extra_budget[0]) * cash_tent_years
     equity = initial_capital - cash_tent
     cumulative_inflation = 1.0
     depleted = False
@@ -20,7 +25,7 @@ def run_decumulation(
     for t in range(horizon):
         if t > 0:
             cumulative_inflation *= (1 + inflation[t - 1])
-        target_budget = initial_annual_budget * cumulative_inflation
+        target_budget = (initial_annual_budget + extra_budget[t]) * cumulative_inflation
         total_portfolio = equity + cash_tent
 
         if depleted or total_portfolio <= 0:

@@ -66,6 +66,7 @@ def run_rolling_backtest(scenario, years_worked, historical_df, horizon_years, e
             returns=decum_returns,
             inflation=decum_window["Inflation_Rate"].tolist(),
             cash_yields=decum_window["Cash_Yield"].tolist(),
+            extra_budget=scenario.extra_budget_schedule(horizon_years),
         )
         summary = summarize_decumulation(records)
 
@@ -89,7 +90,7 @@ def run_withdrawal_rate_sweep(
 ) -> pd.DataFrame:
     rows = []
     for wr in withdrawal_rates:
-        implied_capital = scenario.annual_cost / wr
+        implied_capital = scenario.first_year_cost / wr
         wr_scenario = dataclasses.replace(scenario, current_capital=implied_capital)
         trial_df = run_rolling_backtest(wr_scenario, 0, historical_df, horizon_years, engine_params)
         agg = aggregate_results(trial_df)
@@ -112,7 +113,7 @@ def run_wr_years_worked_grid(
     rows = []
     for years_worked in years_worked_range:
         for wr in withdrawal_rates:
-            implied_capital = scenario.annual_cost / wr
+            implied_capital = scenario.first_year_cost / wr
             wr_scenario = dataclasses.replace(scenario, current_capital=implied_capital)
             trial_df = run_rolling_backtest(wr_scenario, years_worked, historical_df, horizon_years, engine_params)
             agg = aggregate_results(trial_df)

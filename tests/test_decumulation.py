@@ -1,3 +1,4 @@
+import pytest
 from src.decumulation import run_decumulation, summarize_decumulation
 
 
@@ -136,3 +137,23 @@ def test_summarize_counts_tier1_and_tier2_years():
     assert summary["years_tier1_cut"] == 3  # B + C + C
     assert summary["years_tier2_worked"] == 2  # C + C
     assert summary["survived"] is True
+
+
+def test_extra_budget_applies_only_to_listed_years():
+    records = run_decumulation(
+        initial_capital=10_000_000,
+        initial_annual_budget=300_000,
+        cash_tent_years=0,
+        tier1_wr=1.0,
+        tier2_wr=2.0,
+        budget_cut_pct=0.0,
+        barista_annual_income=0,
+        returns=[0.0, 0.0, 0.0],
+        inflation=[0.10, 0.0, 0.0],
+        cash_yields=[0.0, 0.0, 0.0],
+        extra_budget=[100_000, 100_000, 0.0],
+    )
+    assert records[0]["target_budget"] == pytest.approx(400_000)
+    assert records[1]["target_budget"] == pytest.approx(440_000)  # extra is inflated too
+    assert records[2]["target_budget"] == pytest.approx(330_000)  # extra ended
+    assert records[2]["end_portfolio"] == pytest.approx(10_000_000 - 400_000 - 440_000 - 330_000)

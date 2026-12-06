@@ -19,6 +19,7 @@ def test_main_produces_grid_and_safe_wr_output_files(tmp_path, monkeypatch):
     assert isinstance(grid_df, pd.DataFrame)
     assert set(grid_df["scenario"].unique()) == {
         "single_taipei", "single_taichung", "couple_taipei", "couple_taichung",
+        "couple_child_taipei", "couple_child_taichung",
     }
     assert set(grid_df["years_worked"].unique()) == {0, 1, 2, 3, 4}
     assert grid_df["success_rate"].between(0, 1).all()

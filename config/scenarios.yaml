@@ -61,3 +61,55 @@ couple_taichung:
     current_capital_ntd: 0        # EDIT ME
     current_age: 35               # EDIT ME
     monthly_work_income_ntd: 40000
+
+# couple + one child, child born around the first retirement year
+couple_child_taipei:
+  monthly_costs_ntd:
+    rent: 25000
+    food: 50000
+    transport: 5000
+    health_insurance: 10000
+    misc: 15000
+    utilities: 3000               # electricity/water/gas, summer AC
+    phone_internet: 2000
+    travel: 10000                  # incl. flights back to the US
+    large_expense_reserve: 5000   # appliances, 3C, dental, later-life care
+  temporary_costs:
+    child:
+      years: 22                  # costs stop once the child turns 22
+      monthly_costs_ntd:
+        living: 8000   # food, clothes, daily necessities
+        education: 10000   # childcare, school, cram school, university (averaged over 0-22)
+        insurance: 1500
+        extra_rent: 6000   # one more bedroom
+        travel: 2500   # one more flight/trip share
+  placeholders:
+    current_capital_ntd: 0        # EDIT ME
+    current_age: 35               # EDIT ME
+    monthly_work_income_ntd: 40000
+
+# couple + one child, child born around the first retirement year
+couple_child_taichung:
+  monthly_costs_ntd:
+    rent: 18000
+    food: 40000
+    transport: 2500
+    health_insurance: 10000
+    misc: 12500
+    utilities: 3000               # electricity/water/gas, summer AC
+    phone_internet: 2000
+    travel: 10000                  # incl. flights back to the US
+    large_expense_reserve: 5000   # appliances, 3C, dental, later-life care
+  temporary_costs:
+    child:
+      years: 22                  # costs stop once the child turns 22
+      monthly_costs_ntd:
+        living: 8000   # food, clothes, daily necessities
+        education: 8000   # childcare, school, cram school, university (averaged over 0-22)
+        insurance: 1500
+        extra_rent: 4000   # one more bedroom
+        travel: 2500   # one more flight/trip share
+  placeholders:
+    current_capital_ntd: 0        # EDIT ME
+    current_age: 35               # EDIT ME
+    monthly_work_income_ntd: 40000

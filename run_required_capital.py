@@ -8,7 +8,7 @@ from src.config import ENGINE_PARAMS, HORIZON_YEARS
 from src.report import write_summary_csv
 from src.scenarios import load_scenarios
 
-WITHDRAWAL_RATES = [round(0.015 + 0.0025 * i, 4) for i in range(27)]  # 1.50% .. 8.00% step 0.25%
+WITHDRAWAL_RATES = [round(0.015 + 0.001 * i, 4) for i in range(66)]  # 1.5% .. 8.0% step 0.1%
 SUCCESS_THRESHOLD = 0.95
 
 # VT: ~0.07% expense ratio + ~2% dividend yield x 30% US withholding for non-US-person Taiwan residents.
@@ -55,11 +55,12 @@ def main(
         params = dict(ENGINE_PARAMS, annual_return_drag=drag)
         for scenario_name, scenario in scenarios.items():
             sweep = run_withdrawal_rate_sweep(scenario, WITHDRAWAL_RATES, historical_df, horizon_years, params)
-            for row in required_capital_table(sweep, scenario.annual_cost, SUCCESS_THRESHOLD):
+            for row in required_capital_table(sweep, scenario.first_year_cost, SUCCESS_THRESHOLD):
                 rows.append({
                     "dataset": dataset_label,
                     "scenario": scenario_name,
                     "annual_cost_ntd": scenario.annual_cost,
+                    "first_year_cost_ntd": scenario.first_year_cost,
                     **row,
                 })
     result = pd.DataFrame(rows)

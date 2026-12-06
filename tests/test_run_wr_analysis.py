@@ -19,6 +19,7 @@ def test_main_produces_wr_summary_and_output_files(tmp_path, monkeypatch):
     assert isinstance(summary_df, pd.DataFrame)
     assert set(summary_df["scenario"].unique()) == {
         "single_taipei", "single_taichung", "couple_taipei", "couple_taichung",
+        "couple_child_taipei", "couple_child_taichung",
     }
     assert summary_df["success_rate"].between(0, 1).all()
     assert summary_df["capped_work_success_rate"].between(0, 1).all()
