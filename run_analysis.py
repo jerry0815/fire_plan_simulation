@@ -2,16 +2,9 @@ import os
 
 from src.backtest import aggregate_results, load_historical_data, run_rolling_backtest
 from src.report import build_summary_table, plot_ending_balance, plot_success_rate, write_summary_csv
+from src.config import ENGINE_PARAMS, HORIZON_YEARS
 from src.scenarios import load_scenarios
 
-ENGINE_PARAMS = {
-    "cash_tent_size_years": 3,
-    "tier_1_wr_threshold": 0.048,
-    "tier_2_wr_threshold": 0.070,
-    "budget_cut_percentage": 0.30,
-    "barista_annual_income": 240_000,
-}
-HORIZON_YEARS = 40
 YEARS_WORKED_RANGE = range(0, 6)
 
 

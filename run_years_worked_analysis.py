@@ -4,16 +4,9 @@ import pandas as pd
 
 from src.backtest import load_historical_data, run_wr_years_worked_grid, safe_withdrawal_rate_table
 from src.report import plot_safe_wr_vs_years_worked, write_summary_csv
+from src.config import ENGINE_PARAMS, HORIZON_YEARS
 from src.scenarios import load_scenarios
 
-ENGINE_PARAMS = {
-    "cash_tent_size_years": 3,
-    "tier_1_wr_threshold": 0.048,
-    "tier_2_wr_threshold": 0.070,
-    "budget_cut_percentage": 0.30,
-    "barista_annual_income": 240_000,
-}
-HORIZON_YEARS = 40
 WITHDRAWAL_RATES = [round(0.025 + 0.0025 * i, 4) for i in range(23)]  # 2.50% .. 8.00% step 0.25%
 YEARS_WORKED_RANGE = range(0, 5)  # 0-4: less than 5 additional years of work
 SUCCESS_THRESHOLD = 0.95
@@ -21,7 +14,7 @@ SUCCESS_THRESHOLD = 0.95
 # (success column, output basename, console label, chart title)
 SUCCESS_TIERS = [
     ("success_rate", "safe_wr_vs_years_worked_bare_survival",
-     "bare survival", "Safe Withdrawal Rate vs. Years Worked (balance > 0 at year 40)"),
+     "bare survival", "Safe Withdrawal Rate vs. Years Worked (balance > 0 at year 50)"),
     ("capped_work_success_rate", "safe_wr_vs_years_worked_capped_work",
      "< 5 years of work", "Safe Withdrawal Rate vs. Years Worked (fewer than 5 years of forced work)"),
     ("comfortable_success_rate", "safe_wr_vs_years_worked_comfortable",

@@ -4,23 +4,16 @@ import pandas as pd
 
 from src.backtest import load_historical_data, run_withdrawal_rate_sweep
 from src.report import plot_wr_success_rate, write_summary_csv
+from src.config import ENGINE_PARAMS, HORIZON_YEARS
 from src.scenarios import load_scenarios
 
-ENGINE_PARAMS = {
-    "cash_tent_size_years": 3,
-    "tier_1_wr_threshold": 0.048,
-    "tier_2_wr_threshold": 0.070,
-    "budget_cut_percentage": 0.30,
-    "barista_annual_income": 240_000,
-}
-HORIZON_YEARS = 40
 WITHDRAWAL_RATES = [round(0.025 + 0.0025 * i, 4) for i in range(23)]  # 2.50% .. 8.00% step 0.25%
 SUCCESS_THRESHOLD = 0.95
 
 # (success column, chart filename, console label, chart title)
 SUCCESS_TIERS = [
     ("success_rate", "wr_success_rate_chart.png", "bare survival",
-     "Retirement Success Rate vs. Withdrawal Rate (balance > 0 at year 40)"),
+     "Retirement Success Rate vs. Withdrawal Rate (balance > 0 at year 50)"),
     ("capped_work_success_rate", "wr_capped_work_success_rate_chart.png", "< 5 years of work",
      "Capped-Work Success Rate vs. Withdrawal Rate (survives, fewer than 5 years of forced work)"),
     ("comfortable_success_rate", "wr_comfortable_success_rate_chart.png", "no forced work",

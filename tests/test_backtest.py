@@ -224,3 +224,26 @@ def test_safe_withdrawal_rate_table_returns_max_safe_rate_or_nan():
     assert row_a1["safe_withdrawal_rate"] == 0.03
     row_b0 = safe_df[(safe_df["scenario"] == "b") & (safe_df["years_worked"] == 0)].iloc[0]
     assert row_b0["safe_withdrawal_rate"] == 0.05
+
+
+def test_run_rolling_backtest_applies_annual_return_drag():
+    historical_df = pd.DataFrame({
+        "Year": [2000, 2001, 2002, 2003, 2004],
+        "Global_Market_Return": [0.10] * 5,
+        "Inflation_Rate": [0.0] * 5,
+        "Cash_Yield": [0.0] * 5,
+    })
+    scenario = _make_flat_scenario(annual_cost=100_000, current_capital=1_000_000, monthly_work_income=0)
+    base = {
+        "cash_tent_size_years": 0,
+        "tier_1_wr_threshold": 1.0,
+        "tier_2_wr_threshold": 2.0,
+        "budget_cut_percentage": 0.0,
+        "barista_annual_income": 0,
+    }
+    gross = run_rolling_backtest(scenario, 0, historical_df, 1, base)
+    net = run_rolling_backtest(scenario, 0, historical_df, 1, dict(base, annual_return_drag=0.02))
+
+    # (1,000,000 - 100,000) * 1.10 vs * 1.08
+    assert gross["ending_balance"].iloc[0] == pytest.approx(990_000)
+    assert net["ending_balance"].iloc[0] == pytest.approx(972_000)
