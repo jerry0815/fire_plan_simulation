@@ -5,6 +5,10 @@ single_taipei:
     transport: 2500
     health_insurance: 5000
     misc: 8333
+    utilities: 2000               # electricity/water/gas, summer AC
+    phone_internet: 1000
+    travel: 5000                  # incl. flights back to the US
+    large_expense_reserve: 3000   # appliances, 3C, dental, later-life care
   placeholders:
     current_capital_ntd: 0        # EDIT ME
     current_age: 35               # EDIT ME
@@ -17,6 +21,10 @@ single_taichung:
     transport: 1250
     health_insurance: 5000
     misc: 6667
+    utilities: 2000               # electricity/water/gas, summer AC
+    phone_internet: 1000
+    travel: 5000                  # incl. flights back to the US
+    large_expense_reserve: 3000   # appliances, 3C, dental, later-life care
   placeholders:
     current_capital_ntd: 0        # EDIT ME
     current_age: 35               # EDIT ME
@@ -29,6 +37,10 @@ couple_taipei:
     transport: 5000
     health_insurance: 10000
     misc: 15000
+    utilities: 3000               # electricity/water/gas, summer AC
+    phone_internet: 2000
+    travel: 10000                  # incl. flights back to the US
+    large_expense_reserve: 5000   # appliances, 3C, dental, later-life care
   placeholders:
     current_capital_ntd: 0        # EDIT ME
     current_age: 35               # EDIT ME
@@ -41,6 +53,10 @@ couple_taichung:
     transport: 2500
     health_insurance: 10000
     misc: 12500
+    utilities: 3000               # electricity/water/gas, summer AC
+    phone_internet: 2000
+    travel: 10000                  # incl. flights back to the US
+    large_expense_reserve: 5000   # appliances, 3C, dental, later-life care
   placeholders:
     current_capital_ntd: 0        # EDIT ME
     current_age: 35               # EDIT ME
