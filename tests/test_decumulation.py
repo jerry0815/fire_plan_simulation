@@ -157,3 +157,26 @@ def test_extra_budget_applies_only_to_listed_years():
     assert records[1]["target_budget"] == pytest.approx(440_000)  # extra is inflated too
     assert records[2]["target_budget"] == pytest.approx(330_000)  # extra ended
     assert records[2]["end_portfolio"] == pytest.approx(10_000_000 - 400_000 - 440_000 - 330_000)
+
+
+def test_barista_income_is_inflation_indexed():
+    # Year 0: 10% inflation applies from year 1 on. Both years land in state C.
+    records = run_decumulation(
+        initial_capital=3_000_000,
+        initial_annual_budget=300_000,
+        cash_tent_years=0,
+        tier1_wr=0.042,
+        tier2_wr=0.070,
+        budget_cut_pct=0.10,
+        barista_annual_income=240_000,
+        returns=[0.0, 0.0],
+        inflation=[0.10, 0.0],
+        cash_yields=[0.0, 0.0],
+    )
+    r0, r1 = records
+    assert r0["state"] == "C" and r1["state"] == "C"
+    # year 0: spend 270,000 - barista 240,000
+    assert r0["net_drain"] == pytest.approx(30_000)
+    # year 1: budget 330,000 -> spend 297,000; barista 264,000 (indexed) -> drain 33,000
+    assert r1["target_budget"] == pytest.approx(330_000)
+    assert r1["net_drain"] == pytest.approx(33_000)

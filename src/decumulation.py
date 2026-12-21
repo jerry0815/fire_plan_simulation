@@ -12,7 +12,8 @@ def run_decumulation(
     extra_budget: list[float] | None = None,
 ) -> list[dict]:
     """extra_budget: optional per-year addition to initial_annual_budget (today's money, inflated
-    the same way), e.g. child costs that only last the first N years."""
+    the same way), e.g. child costs that only last the first N years.
+    barista_annual_income is in today's money and is inflated with the same cumulative CPI as the budget."""
     horizon = len(returns)
     if extra_budget is None:
         extra_budget = [0.0] * horizon
@@ -56,7 +57,7 @@ def run_decumulation(
         else:
             state = "C"
             actual_spend = target_budget * (1 - budget_cut_pct)
-            barista_income = barista_annual_income
+            barista_income = barista_annual_income * cumulative_inflation
 
         required_withdrawal = max(actual_spend - barista_income, 0.0)
 
