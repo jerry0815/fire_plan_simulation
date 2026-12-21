@@ -76,32 +76,48 @@ def summarize(trials: pd.DataFrame) -> dict:
     }
 
 
+FLOORS = [0.0, 0.70, 0.80, 0.90]
+METHODS = ("dual_trigger", "guyton_klinger")
+
+
+def _safe_ok(trials: pd.DataFrame, floor: float) -> bool:
+    """>= 95% of trials survive, never force work, and never consume below `floor`."""
+    ok = trials["survived"] & (trials["years_worked"] == 0) & (trials["min_ratio"] >= floor - 1e-9)
+    return ok.mean() >= SUCCESS_THRESHOLD
+
+
 def safe_wr(method, annual_cost, df, horizon, params, floor):
-    """Max WR where >= 95% of trials survive, never force work, and never consume below `floor`."""
-    best = None
-    for wr in SWEEP_WRS:
-        t = run_trials(method, wr, annual_cost, df, horizon, params)
-        ok = t["survived"] & (t["years_worked"] == 0) & (t["min_ratio"] >= floor - 1e-9)
-        if ok.mean() >= SUCCESS_THRESHOLD:
-            best = wr
-    return best
+    """Max WR in SWEEP_WRS that passes `_safe_ok` for `floor` (None if none does)."""
+    return safe_wr_table(annual_cost, df, horizon, params, [floor], methods=(method,))[0][method]
+
+
+def safe_wr_table(annual_cost, df, horizon, params, floors=FLOORS, methods=METHODS) -> list[dict]:
+    """[{min_spend_floor, <method>: safe WR or None}] — each (method, WR) is simulated once for all floors."""
+    best = {(m, f): None for m in methods for f in floors}
+    for method in methods:
+        for wr in SWEEP_WRS:
+            t = run_trials(method, wr, annual_cost, df, horizon, params)
+            for f in floors:
+                if _safe_ok(t, f):
+                    best[(method, f)] = wr
+    return [{"min_spend_floor": f, **{m: best[(m, f)] for m in methods}} for f in floors]
+
+
+def comparison_table(annual_cost, df, horizon, params, wrs=TABLE_WRS) -> pd.DataFrame:
+    rows = []
+    for wr in wrs:
+        for method in METHODS:
+            rows.append({"method": method, "initial_wr": wr,
+                         **summarize(run_trials(method, wr, annual_cost, df, horizon, params))})
+    return pd.DataFrame(rows)
 
 
 def main(output_dir="output"):
     params = dict(ENGINE_PARAMS, annual_return_drag=DRAG)
     df = load_historical_data(DATA)
     cost = load_scenarios("config/scenarios.yaml")[SCENARIO].annual_cost
-    rows = []
-    for wr in TABLE_WRS:
-        for method in ("dual_trigger", "guyton_klinger"):
-            rows.append({"method": method, "initial_wr": wr,
-                         **summarize(run_trials(method, wr, cost, df, HORIZON_YEARS, params))})
-    table = pd.DataFrame(rows)
-    floors = [0.0, 0.70, 0.80, 0.90]
-    safe = pd.DataFrame([{"min_spend_floor": f,
-                          "dual_trigger": safe_wr("dual_trigger", cost, df, HORIZON_YEARS, params, f),
-                          "guyton_klinger": safe_wr("guyton_klinger", cost, df, HORIZON_YEARS, params, f)}
-                         for f in floors])
+    table = comparison_table(cost, df, HORIZON_YEARS, params)
+    safe = pd.DataFrame(safe_wr_table(cost, df, HORIZON_YEARS, params))
     os.makedirs(output_dir, exist_ok=True)
     table.to_csv(os.path.join(output_dir, "gk_comparison.csv"), index=False)
     safe.to_csv(os.path.join(output_dir, "gk_safe_wr.csv"), index=False)

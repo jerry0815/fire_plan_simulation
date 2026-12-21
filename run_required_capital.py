@@ -42,20 +42,23 @@ def required_capital_table(sweep_df: pd.DataFrame, annual_cost: float, threshold
     return rows
 
 
-def main(
-    scenarios_path: str = "config/scenarios.yaml",
+def required_capital_rows(
+    scenarios: dict,
     datasets: list = DATASETS,
-    output_dir: str = "output",
     horizon_years: int = HORIZON_YEARS,
-):
-    scenarios = load_scenarios(scenarios_path)
+    engine_params: dict = ENGINE_PARAMS,
+    withdrawal_rates: list = WITHDRAWAL_RATES,
+    threshold: float = SUCCESS_THRESHOLD,
+) -> pd.DataFrame:
+    """One row per (dataset, scenario, tier): safe withdrawal rate and required capital (first-year cost / SWR)."""
     rows = []
-    for dataset_label, csv_path, drag in datasets:
-        historical_df = load_historical_data(csv_path)
-        params = dict(ENGINE_PARAMS, annual_return_drag=drag)
+    for dataset_label, source, drag in datasets:
+        # source: CSV path, or an already-loaded (possibly perturbed) historical DataFrame
+        historical_df = source if isinstance(source, pd.DataFrame) else load_historical_data(source)
+        params = dict(engine_params, annual_return_drag=drag)
         for scenario_name, scenario in scenarios.items():
-            sweep = run_withdrawal_rate_sweep(scenario, WITHDRAWAL_RATES, historical_df, horizon_years, params)
-            for row in required_capital_table(sweep, scenario.first_year_cost, SUCCESS_THRESHOLD):
+            sweep = run_withdrawal_rate_sweep(scenario, withdrawal_rates, historical_df, horizon_years, params)
+            for row in required_capital_table(sweep, scenario.first_year_cost, threshold):
                 rows.append({
                     "dataset": dataset_label,
                     "scenario": scenario_name,
@@ -63,7 +66,16 @@ def main(
                     "first_year_cost_ntd": scenario.first_year_cost,
                     **row,
                 })
-    result = pd.DataFrame(rows)
+    return pd.DataFrame(rows)
+
+
+def main(
+    scenarios_path: str = "config/scenarios.yaml",
+    datasets: list = DATASETS,
+    output_dir: str = "output",
+    horizon_years: int = HORIZON_YEARS,
+):
+    result = required_capital_rows(load_scenarios(scenarios_path), datasets, horizon_years)
     os.makedirs(output_dir, exist_ok=True)
     write_summary_csv(result, os.path.join(output_dir, "required_capital.csv"))
     return result
