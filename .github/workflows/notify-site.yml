@@ -1,0 +1,32 @@
+# Tell jerry0815.github.io to rebuild when this repo's default branch changes.
+# The site checks out master, runs scripts/export_site_data.py and syncs the data.
+# Needs secret SITE_DISPATCH_TOKEN (fine-grained, Contents: read and write on
+# jerry0815/jerry0815.github.io only). Without it the step is skipped.
+name: Notify site
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  dispatch:
+    runs-on: ubuntu-latest
+    env:
+      SITE_DISPATCH_TOKEN: ${{ secrets.SITE_DISPATCH_TOKEN }}
+    steps:
+      - name: Skip (no token)
+        if: env.SITE_DISPATCH_TOKEN == ''
+        run: echo "::notice title=Notify site::SITE_DISPATCH_TOKEN is not set; skipping dispatch (the site still rebuilds on its daily schedule)."
+
+      - name: Send repository_dispatch to the site
+        if: env.SITE_DISPATCH_TOKEN != ''
+        run: |
+          curl -fsS -X POST \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer ${SITE_DISPATCH_TOKEN}" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            https://api.github.com/repos/jerry0815/jerry0815.github.io/dispatches \
+            -d '{"event_type":"source-updated","client_payload":{"repo":"jerry0815/fire_plan_simulation","sha":"${{ github.sha }}"}}'

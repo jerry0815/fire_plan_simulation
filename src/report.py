@@ -1,7 +1,12 @@
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
 import pandas as pd
+
+
+def _pyplot():
+    """Import matplotlib lazily so CSV-only callers (e.g. the site-data exporter) don't need it."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    return plt
 
 
 def build_summary_table(all_results: dict) -> pd.DataFrame:
@@ -22,6 +27,7 @@ def write_summary_csv(summary_df: pd.DataFrame, path: str) -> None:
 
 
 def plot_success_rate(summary_df: pd.DataFrame, path: str) -> None:
+    plt = _pyplot()
     fig, ax = plt.subplots(figsize=(8, 5))
     for scenario_name, group in summary_df.groupby("scenario"):
         group = group.sort_values("years_worked")
@@ -41,6 +47,7 @@ def plot_wr_success_rate(
     success_column: str = "success_rate",
     title: str = "Retirement Success Rate vs. Withdrawal Rate",
 ) -> None:
+    plt = _pyplot()
     fig, ax = plt.subplots(figsize=(8, 5))
     for scenario_name, group in summary_df.groupby("scenario"):
         group = group.sort_values("withdrawal_rate")
@@ -56,6 +63,7 @@ def plot_wr_success_rate(
 
 
 def plot_safe_wr_vs_years_worked(safe_df: pd.DataFrame, path: str, title: str) -> None:
+    plt = _pyplot()
     fig, ax = plt.subplots(figsize=(8, 5))
     for scenario_name, group in safe_df.groupby("scenario"):
         group = group.sort_values("years_worked")
@@ -70,6 +78,7 @@ def plot_safe_wr_vs_years_worked(safe_df: pd.DataFrame, path: str, title: str) -
 
 
 def plot_ending_balance(summary_df: pd.DataFrame, path: str) -> None:
+    plt = _pyplot()
     fig, ax = plt.subplots(figsize=(8, 5))
     for scenario_name, group in summary_df.groupby("scenario"):
         group = group.sort_values("years_worked")

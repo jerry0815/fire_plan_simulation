@@ -41,6 +41,19 @@ pytest -q
 - tier2：提領率 ≥ 7% 時砍預算 30%，並兼職年收入 24 萬。
 - 現金帳篷：3 年開銷，提領時先用。
 
+## 網站資料（Website data）
+
+[jerry0815.github.io](https://jerry0815.github.io/fire/) 的 `/fire/` 頁面數字由本 repo 產生：
+
+```bash
+python scripts/export_site_data.py --out <dir>   # 只需要 numpy、pandas、pyyaml，約 40 秒
+```
+
+- `fire.json`：各情境需要的 FIRE 資產（`run_required_capital.py`）、提領率 vs 成功率（單身・台北、VT 扣成本）、敏感度分析、雙門檻 vs Guyton-Klinger（`run_gk_comparison.py`）。全部用年度引擎即時計算。
+- `fire_allocation.json`：D 比重摘要（`docs/research/FIRE_research_round2.md` 中「可承受的最大回撤」那張表）和低風險策略表（`docs/research/results/` 的 CSV）。
+- 格式（schema v1 envelope）見網站 repo 的 `DATA_CONTRACT.md`；網站顯示的中文標籤放在 exporter 裡。
+- push 到 master 時，`.github/workflows/notify-site.yml` 會通知網站重建（需要 secret `SITE_DISPATCH_TOKEN`；沒設就跳過，網站仍每天自動更新）。
+
 ## 研究結果摘要
 
 ### 第一輪：`docs/research/FIRE_research_handoff.md`（在 trade_bot 完成）
