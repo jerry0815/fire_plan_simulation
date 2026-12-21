@@ -34,15 +34,16 @@ def test_writes_exactly_the_two_envelopes(exported):
 
 def test_fire_key_values(exported):
     data = _load(exported, "fire")["data"]
+    assert data["data_range"] == {"start_year": 1970, "end_year": 2025, "years": 56}
     assert data["order"][0] == "single_taichung"
     assert set(data["order"]) == set(data["scenarios"])
     taipei = data["scenarios"]["single_taipei"]
     assert taipei["label"] == "單身・台北"
     assert taipei["annual_cost"] == 801996
     vt_net = taipei["required"]["vt_net"]
-    assert vt_net["comfortable_success_rate"] == {"swr": 0.031, "capital": 25870839}
-    assert vt_net["capped_work_success_rate"]["swr"] == 0.036
-    assert vt_net["no_cut_success_rate"]["swr"] == 0.024
+    assert vt_net["comfortable_success_rate"] == {"swr": 0.036, "capital": 22277667}
+    assert vt_net["capped_work_success_rate"]["swr"] == 0.041
+    assert vt_net["no_cut_success_rate"]["swr"] == 0.025
     child = data["scenarios"]["couple_child_taipei"]
     assert child["first_year_cost"] == 1836000
     assert child["temporary"]["child"]["years"] == 22
@@ -52,11 +53,12 @@ def test_fire_key_values(exported):
     assert all(len(v) == len(sweep["withdrawal_rate"]) for v in sweep.values())
 
     assert [r["case"] for r in data["sensitivity"]][0] == "基準（VT 扣成本 0.7%）"
-    assert data["sensitivity"][0] == {"case": "基準（VT 扣成本 0.7%）", "A": 0.036, "B": 0.031, "C": 0.024}
+    assert data["sensitivity"][0] == {"case": "基準（VT 扣成本 0.7%）", "A": 0.041, "B": 0.036, "C": 0.025}
 
     assert len(data["gk"]["table"]) == 12
-    assert data["gk"]["safe"][0] == {"min_spend_floor": 0, "dual_trigger": 0.031, "guyton_klinger": 0.064}
-    assert data["gk"]["safe"][1]["guyton_klinger"] is None
+    assert data["gk"]["safe"][0] == {"min_spend_floor": 0, "dual_trigger": 0.036, "guyton_klinger": 0.066}
+    assert data["gk"]["safe"][1] == {"min_spend_floor": 0.7, "dual_trigger": 0.036, "guyton_klinger": 0.022}
+    assert data["gk"]["safe"][2]["guyton_klinger"] is None
 
 
 def test_fire_allocation_key_values(exported):
@@ -66,4 +68,4 @@ def test_fire_allocation_key_values(exported):
     rows = {r["name"]: r for r in data["lowRisk"]}
     assert rows["VTATR_bond + 永久組合"]["best"] is True
     assert rows["VT 買進持有"]["cagr"] == 8.1
-    assert rows["60/40"]["below"] == 0.63  # half-up rounding of 0.625
+    assert rows["60/40"]["below"] == 0.63  # half-up rounding of 0.631

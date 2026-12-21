@@ -10,3 +10,5 @@ ENGINE_PARAMS = {
     "annual_return_drag": 0.0,
 }
 HORIZON_YEARS = 50
+# Fund expense ratio (~0.06% for VT) + 30% US dividend withholding (~2% yield -> 0.60%) + slippage/rounding.
+VT_NET_DRAG = 0.007

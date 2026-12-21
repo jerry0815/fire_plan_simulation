@@ -38,7 +38,7 @@ def build_catalog(rets, px, extended=True) -> dict:
     cat["TrendRP_VT_LTT_Gold"] = S.inverse_vol(px, rets, ["vt", "ltt", "gold"], trend_months=10)
     cat["VolTgt10_VT"] = S.vol_target(rets, "vt", 0.10)
     cat["VolTgt12_SPX"] = S.vol_target(rets, "spx", 0.12)
-    cat["VTATR_VolTgt12"] = S.vol_target(rets, "vt", 0.12, sig=vt_sig.shift(1).fillna(False).astype(bool))
+    cat["VTATR_VolTgt12"] = S.vol_target(rets, "vt", 0.12, sig=vt_sig)
     # VT trend, exit -> bond if bond momentum>0, else gold if gold momentum>0, else cash
     w = S._w(idx)
     w["vt"] = vt_sig.astype(float)
@@ -53,5 +53,5 @@ def build_catalog(rets, px, extended=True) -> dict:
     cat["VTATR_bond+Gold20"] = S.blend([(.8, cat["VTATR_bond"]), (.2, S.static_mix(idx, {"gold": 1}))])
     cat["A1+VTATR_bond+GTAA4"] = S.blend([(1/3, cat["A1_Dsig_SPX"]), (1/3, cat["VTATR_bond"]), (1/3, cat["GTAA4_10m"])])
     cat["VTATR_bond+Permanent"] = S.blend([(.5, cat["VTATR_bond"]), (.5, cat["Permanent"])])
-    cat["D20_ITT80"] = S.blend([(.2, cat["D_3x"]), (.8, S.trend_with_bond_exit(~vt_sig | True, gate_itt, "itt"))])
+    cat["D20_ITT80"] = S.blend([(.2, cat["D_3x"]), (.8, S.signal_switch(gate_itt, {"itt": 1.0}, {"cash": 1.0}, lag=2))])
     return cat

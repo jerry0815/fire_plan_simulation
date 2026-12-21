@@ -7,14 +7,14 @@ from src.report import plot_safe_wr_vs_years_worked, write_summary_csv
 from src.config import ENGINE_PARAMS, HORIZON_YEARS
 from src.scenarios import load_scenarios
 
-WITHDRAWAL_RATES = [round(0.025 + 0.0025 * i, 4) for i in range(23)]  # 2.50% .. 8.00% step 0.25%
+WITHDRAWAL_RATES = [round(0.020 + 0.0025 * i, 4) for i in range(25)]  # 2.00% .. 8.00% step 0.25%
 YEARS_WORKED_RANGE = range(0, 5)  # 0-4: less than 5 additional years of work
 SUCCESS_THRESHOLD = 0.95
 
 # (success column, output basename, console label, chart title)
 SUCCESS_TIERS = [
     ("success_rate", "safe_wr_vs_years_worked_bare_survival",
-     "bare survival", "Safe Withdrawal Rate vs. Years Worked (balance > 0 at year 50)"),
+     "bare survival", f"Safe Withdrawal Rate vs. Years Worked (balance > 0 at year {HORIZON_YEARS})"),
     ("capped_work_success_rate", "safe_wr_vs_years_worked_capped_work",
      "< 5 years of work", "Safe Withdrawal Rate vs. Years Worked (fewer than 5 years of forced work)"),
     ("comfortable_success_rate", "safe_wr_vs_years_worked_comfortable",

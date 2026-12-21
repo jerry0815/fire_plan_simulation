@@ -33,7 +33,9 @@ def build_cache(path: str = CACHE) -> pd.DataFrame:
     df = pd.DataFrame(cols)
     df = df[df["^GSPC|close"].notna()]
     # Monthly gold (LBMA-based) to fill pre-2000 daily gold by geometric interpolation.
-    g = pd.read_csv(io.StringIO(requests.get(GOLD_URL, timeout=30).text))
+    resp = requests.get(GOLD_URL, timeout=30)
+    resp.raise_for_status()
+    g = pd.read_csv(io.StringIO(resp.text))
     g.index = pd.to_datetime(g["Date"]) + pd.offsets.MonthEnd(0)
     df["GOLDM|close"] = np.exp(np.log(g["Price"]).reindex(df.index.union(g.index)).interpolate("time")).reindex(df.index)
     os.makedirs(os.path.dirname(path), exist_ok=True)
