@@ -25,7 +25,7 @@ jobs:
         run: pip install -r requirements.txt
 
       - name: Run unit tests
-        run: pytest -q
+        run: python -m pytest -q
 
   verify-minimal-export:
     # Matches jerry0815.github.io/.github/workflows/deploy.yml minimal deps
