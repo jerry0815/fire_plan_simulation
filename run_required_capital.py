@@ -4,15 +4,12 @@ import os
 import pandas as pd
 
 from src.backtest import load_historical_data, run_withdrawal_rate_sweep
-from src.config import ENGINE_PARAMS, HORIZON_YEARS
+from src.config import ENGINE_PARAMS, HORIZON_YEARS, VT_NET_DRAG
 from src.report import write_summary_csv
 from src.scenarios import load_scenarios
 
 WITHDRAWAL_RATES = [round(0.015 + 0.001 * i, 4) for i in range(66)]  # 1.5% .. 8.0% step 0.1%
 SUCCESS_THRESHOLD = 0.95
-
-# VT: ~0.07% expense ratio + ~2% dividend yield x 30% US withholding for non-US-person Taiwan residents.
-VT_NET_DRAG = 0.007
 
 # (label, csv path, annual_return_drag)
 DATASETS = [

@@ -11,6 +11,8 @@ import numpy as np
 import pandas as pd
 from numba import njit
 
+from ..config import ENGINE_PARAMS
+
 INCOME_YIELD = {  # gross annual income yield used for the AMT overseas-income estimate
     "cash": None, "spx": 0.013, "ndx": 0.0, "ndx3x": 0.0, "vt": 0.02, "intl": 0.025, "em": 0.025,
     "itt": ("rate", 0.010), "ltt": ("rate", 0.015), "agg": ("rate", 0.012), "stt": ("rate", 0.003),
@@ -22,17 +24,18 @@ INCOME_YIELD = {  # gross annual income yield used for the AMT overseas-income e
 class FireParams:
     capital: float = 30_000_000
     budget: float = 500_000
-    tent_years: float = 3.0
-    tier1: float = 0.048
-    tier2: float = 0.070
-    cut: float = 0.30
-    barista: float = 240_000
+    tent_years: float = float(ENGINE_PARAMS["cash_tent_size_years"])
+    tier1: float = float(ENGINE_PARAMS["tier_1_wr_threshold"])
+    tier2: float = float(ENGINE_PARAMS["tier_2_wr_threshold"])
+    cut: float = float(ENGINE_PARAMS["budget_cut_percentage"])
+    barista: float = float(ENGINE_PARAMS["barista_annual_income"])
     guardrails: bool = True
     amt: bool = True
     harvest: bool = True
     amt_threshold: float = 1_000_000
     amt_exempt: float = 7_500_000
     amt_rate: float = 0.20
+    cost_bps: float = 5.0            # one-way turnover cost in bps (matching metrics.strat_returns)
     rebalance_band: float = 0.05     # min change of risky share before re-mixing sleeves
     ratchet: bool = False            # risky share may only go down (one-way de-risking)
     # Native CPPI/TIPP (used when cppi_mult > 0, overrides pol_x/pol_y):
@@ -74,10 +77,12 @@ def _sell_pro_rata(h, b, amount):
 
 
 @njit(cache=True)
-def _rebalance(h, b, target):
+def _rebalance(h, b, target, cost_rate=0.0):
     gain = 0.0
+    turnover = 0.0
     for i in range(h.shape[0]):
         d = target[i] - h[i]
+        turnover += abs(d)
         if d < 0:  # sell
             if h[i] > 0:
                 frac = -d / h[i]
@@ -86,6 +91,13 @@ def _rebalance(h, b, target):
         else:
             b[i] += d
         h[i] = target[i]
+    if cost_rate > 0.0 and turnover > 0.0:
+        tot = h.sum()
+        if tot > 0.0:
+            cost = 0.5 * turnover * cost_rate
+            scale = max(0.0, 1.0 - cost / tot)
+            for i in range(h.shape[0]):
+                h[i] *= scale
     return gain
 
 
@@ -93,7 +105,7 @@ def _rebalance(h, b, target):
 def run_window(R, Wr, Ws, Y, cash_r, cash_y, month_start, year_end, may_first, anniv, infl_fac,
                capital, budget0, tent_years, tier1, tier2, cut, barista, guardrails, amt, harvest,
                amt_thr, amt_ex, amt_rate, band, pol_x, pol_y, ratchet,
-               c_floor, c_mult, c_cap, tipp):
+               c_floor, c_mult, c_cap, tipp, cost_rate=0.0005):
     """Returns wealth path (T,), share path (T,), per-anniversary state (K,), taxes paid, depleted."""
     T, A = R.shape
     wealth = np.zeros(T)
@@ -102,7 +114,7 @@ def run_window(R, Wr, Ws, Y, cash_r, cash_y, month_start, year_end, may_first, a
     states = np.zeros(K, np.int64)
     h = np.zeros(A)
     b = np.zeros(A)
-    tent = budget0 * tent_years if guardrails else 0.0
+    tent = min(budget0 * tent_years, capital) if guardrails else 0.0
     invest = capital - tent
     peak = capital
     if c_mult > 0:
@@ -132,7 +144,7 @@ def run_window(R, Wr, Ws, Y, cash_r, cash_y, month_start, year_end, may_first, a
                 if wr >= tier2:
                     st = 2
                     spend = budget * (1 - cut)
-                    inc = barista
+                    inc = barista * infl_fac[k]
                 elif wr >= tier1:
                     st = 1
                     spend = budget * (1 - cut)
@@ -151,10 +163,13 @@ def run_window(R, Wr, Ws, Y, cash_r, cash_y, month_start, year_end, may_first, a
             take = min(tax_due, tent)
             tent -= take
             rest = tax_due - take
+            got = 0.0
             if rest > 0:
                 g, got = _sell_pro_rata(h, b, rest)
                 oi += g
-            tax_paid += tax_due
+                if got < rest - 1e-6:
+                    depleted = True
+            tax_paid += take + got
             tax_due = 0.0
         V = h.sum()
         if V > 0:
@@ -177,7 +192,7 @@ def run_window(R, Wr, Ws, Y, cash_r, cash_y, month_start, year_end, may_first, a
                     changed = True
                 if changed or month_start[t]:
                     tgt = (share * Wr[t] + (1 - share) * Ws[t]) * V
-                    oi += _rebalance(h, b, tgt)
+                    oi += _rebalance(h, b, tgt, cost_rate)
         # ---- market move ---------------------------------------------------------------
         for i in range(A):
             oi += h[i] * Y[t, i] / 252.0
@@ -268,7 +283,7 @@ class Universe:
                          p.capital, p.budget, p.tent_years, p.tier1, p.tier2, p.cut, p.barista,
                          p.guardrails, p.amt, p.harvest, p.amt_threshold, p.amt_exempt, p.amt_rate,
                          p.rebalance_band, np.asarray(p.pol_x, float), np.asarray(p.pol_y, float), p.ratchet,
-                         p.cppi_floor, p.cppi_mult, p.cppi_cap, p.tipp)
+                         p.cppi_floor, p.cppi_mult, p.cppi_cap, p.tipp, p.cost_bps / 10000.0)
         wealth, share, states, tax, depleted = out
         # real deflator per day (step at anniversaries)
         k = np.cumsum(anniv) - 1

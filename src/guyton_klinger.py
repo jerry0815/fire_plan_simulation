@@ -32,7 +32,7 @@ def run_guyton_klinger(
     preservation_off_years: int = 15,
 ) -> list[dict]:
     horizon = len(returns)
-    cash_tent = initial_annual_budget * cash_tent_years
+    cash_tent = min(initial_annual_budget * cash_tent_years, initial_capital)
     equity = initial_capital - cash_tent
     initial_wr = initial_annual_budget / initial_capital
     withdrawal = initial_annual_budget

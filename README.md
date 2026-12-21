@@ -1,6 +1,6 @@
 # FIRE Plan Simulation（台灣 Lean-FIRE 回測）
 
-模擬台灣稅務居民的提早退休計畫：在歷史行情下，用「雙門檻 Guyton-Klinger 護欄 + 3 年現金帳篷 + 兼職（Barista FIRE）退路」能不能撐下去，以及要準備多少資產。
+模擬台灣稅務居民的提早退休計畫：在歷史行情下，用「雙門檻護欄（靈感來自 Guyton-Klinger，固定提領率門檻 + 單年砍預算）+ 3 年現金帳篷 + 通膨指數化兼職（Barista FIRE）退路」能不能撐下去，以及要準備多少資產。
 
 > 所有結果都是歷史回測，樣本小、有後見之明，**不是投資建議**。
 
@@ -8,11 +8,11 @@
 
 | 路徑 | 內容 |
 | :--- | :--- |
-| `src/`（`accumulation.py`、`decumulation.py`、`backtest.py`…） | **年度引擎**：累積期加上提領期，用滾動起始年回測（cFIREsim 式）。規格見 `spec.md`、`docs/superpowers/specs/` |
-| `src/daily/` | **日度引擎**：給趨勢策略用。包含成本基礎追蹤、台灣 AMT、12 月獲利實現，以及依「資產 ÷ 年開銷」倍數混合高風險和低風險子組合 |
-| `config/scenarios.yaml` | 生活費情境：單身或夫妻、台北或台中 |
-| `data/historical_returns*.csv` | 年度報酬資料集（美股、VT 代理） |
-| `data/daily/raw_prices.csv` | 日度價格快取，來自 Yahoo Finance 和月度黃金價格 |
+| `src/`（`accumulation.py`、`decumulation.py`、`guyton_klinger.py`、`backtest.py`…） | **年度引擎**：累積期加上 50 年滾動提領期回測（cFIREsim 式），另附經典 Guyton-Klinger (2006) 對照。規格見 `spec.md` |
+| `src/daily/` | **日度引擎**：給趨勢策略用。包含成本基礎追蹤、台灣 AMT、12 月獲利實現、5bp 換手成本，以及依「資產 ÷ 年開銷」倍數混合高風險和低風險子組合 |
+| `config/scenarios.yaml` | 6 個生活費情境：單身、夫妻、夫妻 + 1 孩（22 年限期育兒費），各分台北／台中 |
+| `data/historical_returns*.csv` | 年度報酬資料集（1970–2025，美股與 VT 代理） |
+| `data/daily/raw_prices.csv` | 日度價格快取（至 2026-12-18），來自 Yahoo Finance 和月度黃金價格 |
 | `research/` | 日度研究腳本，輸出在 `docs/research/results/` |
 | `docs/research/` | 研究報告 |
 | `tests/` | pytest 單元測試 |
@@ -23,22 +23,26 @@
 pip install -r requirements.txt
 
 # 年度引擎
-python run_analysis.py                 # 各情境的回測結果
+python run_analysis.py                 # 各情境的回測結果（需先填入 config/scenarios.yaml 的初始資產與月收入）
 python run_wr_analysis.py              # 提領率 vs 成功率
 python run_years_worked_analysis.py    # 多工作幾年能換到多少安全度
 python run_required_capital.py         # 各情境需要的 FIRE 資產
+python run_gk_comparison.py            # 雙門檻護欄 vs 經典 Guyton-Klinger 比較
 
 # 日度研究（重現方式見 docs/research/FIRE_research_round2.md 第 6 節）
 python research/strategy_stats.py
+python research/t1_lifecycle.py
+python research/t1_frontier.py
 python research/t2_fire.py
 python research/t2_robust.py
 
 pytest -q
 ```
 
-共用的護欄參數在 `src/config.py`：
+共用的護欄與模擬參數在 `src/config.py`：
+- 退休年限：`HORIZON_YEARS = 50` 年；VT 扣成本拖累 `VT_NET_DRAG = 0.7%`（內扣 0.06% + 股息預扣稅 30%）。
 - tier1：提領率 ≥ 4.8% 時砍預算 30%。
-- tier2：提領率 ≥ 7% 時砍預算 30%，並兼職年收入 24 萬。
+- tier2：提領率 ≥ 7% 時砍預算 30%，並兼職年收入 24 萬（今日幣值，隨通膨指數化）。
 - 現金帳篷：3 年開銷，提領時先用。
 
 ## 網站資料（Website data）

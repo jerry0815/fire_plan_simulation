@@ -17,7 +17,7 @@ def run_decumulation(
     horizon = len(returns)
     if extra_budget is None:
         extra_budget = [0.0] * horizon
-    cash_tent = (initial_annual_budget + extra_budget[0]) * cash_tent_years
+    cash_tent = min((initial_annual_budget + extra_budget[0]) * cash_tent_years, initial_capital)
     equity = initial_capital - cash_tent
     cumulative_inflation = 1.0
     depleted = False

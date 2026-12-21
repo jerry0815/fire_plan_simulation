@@ -11,14 +11,14 @@ import numpy as np
 import pandas as pd
 
 from src.backtest import load_historical_data, wrapped_window
-from src.config import ENGINE_PARAMS, HORIZON_YEARS
+from src.config import ENGINE_PARAMS, HORIZON_YEARS, VT_NET_DRAG
 from src.decumulation import run_decumulation
 from src.guyton_klinger import run_guyton_klinger
 from src.scenarios import load_scenarios
 
 SCENARIO = "single_taipei"
 DATA = "data/historical_returns_vt.csv"
-DRAG = 0.007
+DRAG = VT_NET_DRAG
 TABLE_WRS = [0.030, 0.035, 0.040, 0.045, 0.050, 0.055]
 SWEEP_WRS = [round(0.020 + 0.001 * i, 4) for i in range(51)]  # 2.0% .. 7.0%
 SUCCESS_THRESHOLD = 0.95

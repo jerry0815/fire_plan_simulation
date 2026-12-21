@@ -48,26 +48,42 @@ def hysteresis(above: pd.Series, below: pd.Series) -> pd.Series:
 
 def d_signal(px: pd.DataFrame, n=200, k=2.5, stop=0.08, lockout=60, use_stop=True) -> pd.Series:
     """trade_bot D (use_stop=True) / C (False): dual NDX+SPX ATR band with SPX trailing stop.
-    Returns state at close t (True = in market)."""
+    Returns state at close t (True = in market; caller shifts by lag=1 for next-day execution)."""
     up_s, lo_s = atr_bands(px.spx_c, px.spx_h, px.spx_l, n, k)
     up_n, lo_n = atr_bands(px.ndx_c, px.ndx_h, px.ndx_l, n, k)
-    both_up = ((px.spx_c > up_s) & (px.ndx_c > up_n)).values
-    both_dn = ((px.spx_c < lo_s) & (px.ndx_c < lo_n)).values
+    both_up = (px.spx_c > up_s) & (px.ndx_c > up_n)
+    both_dn = (px.spx_c < lo_s) & (px.ndx_c < lo_n)
+    # Dual-signal hysteresis runs independently first (matching trade_bot DualSignalAgreement).
+    trend = hysteresis(both_up, both_dn).values
+    if not use_stop:
+        return pd.Series(trend, index=px.index)
+
     spx = px.spx_c.values
     state = np.zeros(len(px), dtype=bool)
-    inm, peak, lock = False, 0.0, -1
+    was_in, peak, cooldown = False, 0.0, 0
     for t in range(len(px)):
-        if inm:
-            if both_dn[t]:
-                inm = False
-            elif use_stop:
-                peak = max(peak, spx[t - 1]) if t > 0 else spx[t]
-                if t > 0 and spx[t - 1] < (1 - stop) * peak:  # stop judged on previous close
-                    inm, lock = False, t + lockout
+        if cooldown > 0:
+            cooldown -= 1
+            was_in = False
+            state[t] = False
+            continue
+        if not trend[t]:
+            was_in = False
+            state[t] = False
+            continue
+        if not was_in:
+            peak = spx[t]
+            was_in = True
+            state[t] = True
+            continue
+        if spx[t] > peak:
+            peak = spx[t]
+        if spx[t] < (1.0 - stop) * peak:
+            was_in = False
+            cooldown = lockout
+            state[t] = False
         else:
-            if both_up[t] and t >= lock:
-                inm, peak = True, spx[t]
-        state[t] = inm
+            state[t] = True
     return pd.Series(state, index=px.index)
 
 
@@ -98,6 +114,8 @@ def gated_off(px, asset="itt", n=126):
 
 
 def trend_with_bond_exit(sig, gate, risk_asset, bond="itt", lag=2) -> pd.DataFrame:
+    if risk_asset == bond:
+        raise ValueError(f"risk_asset and bond must differ (both {risk_asset!r})")
     idx = sig.index
     w = _w(idx)
     w[risk_asset] = sig.astype(float)

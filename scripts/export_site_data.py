@@ -69,16 +69,16 @@ SWEEP_COLUMNS = [
     "avg_years_tier2_worked",
 ]
 SENS_TIER_KEYS = {"capped_work_success_rate": "A", "comfortable_success_rate": "B", "no_cut_success_rate": "C"}
-MSCI_WORLD_1977 = 0.05  # MSCI World published 1977 return; the VT proxy series has 2.0%
+VT_NAV_2009 = 0.341  # VT actual 2009 NAV total return; the proxy CSV has 32.4%
 
 
 def _sens_baseline(df):
     return df, {}
 
 
-def _sens_1977(df):
+def _sens_2009(df):
     df = df.copy()
-    df.loc[df["Year"] == 1977, "Global_Market_Return"] = MSCI_WORLD_1977
+    df.loc[df["Year"] == 2009, "Global_Market_Return"] = VT_NAV_2009
     return df, {}
 
 
@@ -101,7 +101,7 @@ def _sens_barista(df):
 # (site label, perturbation of (historical df) -> (df, engine param overrides))
 SENSITIVITY_CASES = [
     ("基準（VT 扣成本 0.7%）", _sens_baseline),
-    ("1977 年報酬改為 MSCI World 公布值 +5.0%", _sens_1977),
+    ("2009 年報酬改為 VT 實際 NAV +34.1%", _sens_2009),
     ("現金帳篷殖利率固定 1.5%（台幣定存水準）", _sens_cash),
     ("通膨每年少 1.5pp（接近台灣 CPI）", _sens_inflation),
     ("兼職收入減半為 12 萬/年", _sens_barista),
@@ -197,6 +197,11 @@ def build_fire() -> dict:
 
     return {
         "engine": {**ENGINE_PARAMS, "horizon": HORIZON_YEARS, "vt_net_drag": VT_NET_DRAG},
+        "data_range": {
+            "start_year": int(vt_df["Year"].min()),
+            "end_year": int(vt_df["Year"].max()),
+            "years": int(len(vt_df)),
+        },
         "order": order,
         "scenarios": blocks,
         "sweep": sweep,
