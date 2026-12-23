@@ -3,6 +3,8 @@
 模擬台灣稅務居民的提早退休計畫：在歷史行情下，用「雙門檻護欄（靈感來自 Guyton-Klinger，固定提領率門檻 + 單年砍預算）+ 3 年現金帳篷 + 通膨指數化兼職（Barista FIRE）退路」能不能撐下去，以及要準備多少資產。
 
 > 所有結果都是歷史回測，樣本小、有後見之明，**不是投資建議**。
+>
+> **互動圖表與完整解讀：** [jerry0815.github.io/fire/](https://jerry0815.github.io/fire/)（由本 repo 自動同步更新）
 
 ## 專案結構
 
@@ -36,7 +38,7 @@ python research/t1_frontier.py
 python research/t2_fire.py
 python research/t2_robust.py
 
-pytest -q
+python -m pytest -q
 ```
 
 共用的護欄與模擬參數在 `src/config.py`：
@@ -93,7 +95,7 @@ python scripts/export_site_data.py --out <dir>   # 只需要 numpy、pandas、py
 
 - **3000 萬起、20 年：** 上述策略實質資產跌破 2/3 的機率都是 0%。VT 是 65%（年開銷 50 萬）和 83%（年開銷 100 萬）。
 - **不推薦：** 波動率目標、不加槓桿的風險平價、All Weather、60/40。
-- **注意：** 前後兩半樣本的 Sharpe 排名幾乎不相關（相關係數 −0.12）。建議組合兩到三套獨立的方法，不要押單一策略。
+- **注意：** 前後兩半樣本的 Sharpe 排名幾乎不相關（相關係數 −0.14）。建議組合兩到三套獨立的方法，不要押單一策略。
 
 ### 主要限制
 - NDX 這 30 年的後見之明。
