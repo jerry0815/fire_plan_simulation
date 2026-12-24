@@ -39,13 +39,13 @@ def test_fire_key_values(exported):
     assert set(data["order"]) == set(data["scenarios"])
     taipei = data["scenarios"]["single_taipei"]
     assert taipei["label"] == "單身・台北"
-    assert taipei["annual_cost"] == 801996
+    assert taipei["annual_cost"] == 789996
     vt_net = taipei["required"]["vt_net"]
-    assert vt_net["comfortable_success_rate"] == {"swr": 0.036, "capital": 22277667}
+    assert vt_net["comfortable_success_rate"] == {"swr": 0.036, "capital": 21944333}
     assert vt_net["capped_work_success_rate"]["swr"] == 0.041
     assert vt_net["no_cut_success_rate"]["swr"] == 0.025
     child = data["scenarios"]["couple_child_taipei"]
-    assert child["first_year_cost"] == 1836000
+    assert child["first_year_cost"] == 1740000
     assert child["temporary"]["child"]["years"] == 22
 
     sweep = data["sweep"]

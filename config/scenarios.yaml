@@ -1,14 +1,14 @@
 single_taipei:
   monthly_costs_ntd:
-    rent: 15000
-    food: 25000
-    transport: 2500
-    health_insurance: 5000
+    rent: 20000                   # incl. management fee
+    food: 19000
+    transport: 2500               # transit/TPASS + scooter/occasional HSR
+    health_insurance: 1000        # NHI class 6 only
     misc: 8333
     utilities: 2000               # electricity/water/gas, summer AC
     phone_internet: 1000
-    travel: 5000                  # incl. flights back to the US
-    large_expense_reserve: 3000   # appliances, 3C, dental, later-life care
+    travel: 9000                  # two 10-day Asia trips/year
+    large_expense_reserve: 3000   # appliances, 3C, dental
   placeholders:
     current_capital_ntd: 0        # EDIT ME
     current_age: 35               # EDIT ME
@@ -16,15 +16,15 @@ single_taipei:
 
 single_taichung:
   monthly_costs_ntd:
-    rent: 10000
-    food: 20000
-    transport: 1250
-    health_insurance: 5000
+    rent: 12000                   # incl. management fee
+    food: 16000
+    transport: 2000               # scooter + occasional HSR/transit
+    health_insurance: 1000        # NHI class 6 only
     misc: 6667
     utilities: 2000               # electricity/water/gas, summer AC
     phone_internet: 1000
-    travel: 5000                  # incl. flights back to the US
-    large_expense_reserve: 3000   # appliances, 3C, dental, later-life care
+    travel: 9000                  # two 10-day Asia trips/year
+    large_expense_reserve: 3000   # appliances, 3C, dental
   placeholders:
     current_capital_ntd: 0        # EDIT ME
     current_age: 35               # EDIT ME
@@ -32,15 +32,15 @@ single_taichung:
 
 couple_taipei:
   monthly_costs_ntd:
-    rent: 25000
-    food: 50000
-    transport: 5000
-    health_insurance: 10000
+    rent: 33000                   # incl. management fee
+    food: 33000                   # ~1.75x single (shared groceries/meals)
+    transport: 5000               # transit/TPASS + scooter/occasional HSR
+    health_insurance: 2000        # NHI class 6 only
     misc: 15000
     utilities: 3000               # electricity/water/gas, summer AC
     phone_internet: 2000
-    travel: 10000                  # incl. flights back to the US
-    large_expense_reserve: 5000   # appliances, 3C, dental, later-life care
+    travel: 15000                 # two 10-day Asia trips/year (shared lodging)
+    large_expense_reserve: 5000   # appliances, 3C, dental
   placeholders:
     current_capital_ntd: 0        # EDIT ME
     current_age: 35               # EDIT ME
@@ -48,15 +48,15 @@ couple_taipei:
 
 couple_taichung:
   monthly_costs_ntd:
-    rent: 18000
-    food: 40000
-    transport: 2500
-    health_insurance: 10000
+    rent: 23000                   # incl. management fee
+    food: 28000                   # ~1.75x single (shared groceries/meals)
+    transport: 3500               # 1-2 scooters + occasional HSR/rental
+    health_insurance: 2000        # NHI class 6 only
     misc: 12500
     utilities: 3000               # electricity/water/gas, summer AC
     phone_internet: 2000
-    travel: 10000                  # incl. flights back to the US
-    large_expense_reserve: 5000   # appliances, 3C, dental, later-life care
+    travel: 15000                 # two 10-day Asia trips/year (shared lodging)
+    large_expense_reserve: 5000   # appliances, 3C, dental
   placeholders:
     current_capital_ntd: 0        # EDIT ME
     current_age: 35               # EDIT ME
@@ -65,24 +65,24 @@ couple_taichung:
 # couple + one child, child born around the first retirement year
 couple_child_taipei:
   monthly_costs_ntd:
-    rent: 25000
-    food: 50000
-    transport: 5000
-    health_insurance: 10000
+    rent: 33000                   # incl. management fee
+    food: 33000                   # ~1.75x single (shared groceries/meals)
+    transport: 5000               # transit/TPASS + scooter/occasional HSR
+    health_insurance: 2000        # NHI class 6 only
     misc: 15000
     utilities: 3000               # electricity/water/gas, summer AC
     phone_internet: 2000
-    travel: 10000                  # incl. flights back to the US
-    large_expense_reserve: 5000   # appliances, 3C, dental, later-life care
+    travel: 15000                 # two 10-day Asia trips/year (shared lodging)
+    large_expense_reserve: 5000   # appliances, 3C, dental
   temporary_costs:
     child:
       years: 22                  # costs stop once the child turns 22
       monthly_costs_ntd:
         living: 8000   # food, clothes, daily necessities
         education: 10000   # childcare, school, cram school, university (averaged over 0-22)
-        insurance: 1500
-        extra_rent: 6000   # one more bedroom
-        travel: 2500   # one more flight/trip share
+        insurance: 1000   # NHI only
+        extra_rent: 9000   # one more bedroom
+        travel: 4000   # two 10-day Asia trips/year share
   placeholders:
     current_capital_ntd: 0        # EDIT ME
     current_age: 35               # EDIT ME
@@ -91,24 +91,24 @@ couple_child_taipei:
 # couple + one child, child born around the first retirement year
 couple_child_taichung:
   monthly_costs_ntd:
-    rent: 18000
-    food: 40000
-    transport: 2500
-    health_insurance: 10000
+    rent: 23000                   # incl. management fee
+    food: 28000                   # ~1.75x single (shared groceries/meals)
+    transport: 3500               # 1-2 scooters + occasional HSR/rental
+    health_insurance: 2000        # NHI class 6 only
     misc: 12500
     utilities: 3000               # electricity/water/gas, summer AC
     phone_internet: 2000
-    travel: 10000                  # incl. flights back to the US
-    large_expense_reserve: 5000   # appliances, 3C, dental, later-life care
+    travel: 15000                 # two 10-day Asia trips/year (shared lodging)
+    large_expense_reserve: 5000   # appliances, 3C, dental
   temporary_costs:
     child:
       years: 22                  # costs stop once the child turns 22
       monthly_costs_ntd:
         living: 8000   # food, clothes, daily necessities
         education: 8000   # childcare, school, cram school, university (averaged over 0-22)
-        insurance: 1500
-        extra_rent: 4000   # one more bedroom
-        travel: 2500   # one more flight/trip share
+        insurance: 1000   # NHI only
+        extra_rent: 5000   # one more bedroom
+        travel: 4000   # two 10-day Asia trips/year share
   placeholders:
     current_capital_ntd: 0        # EDIT ME
     current_age: 35               # EDIT ME
